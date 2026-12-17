@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="pageTitle">Выдача ключей от аудиторий</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand snow-cap-brand">
+      <canvas class="snow-drift-canvas" data-snow-type="brand" aria-hidden="true"></canvas>
+      <h1 data-i18n="brandTitle">Ключи от аудиторий</h1>
+      <span class="brand-sub" data-i18n="brandSub">Учёт и выдача ключей</span>
+    </div>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Переключатель языка">
+        <button id="langRu" class="lang-btn active" type="button" data-lang="ru">RU</button>
+        <button id="langKk" class="lang-btn" type="button" data-lang="kk">KZ</button>
+      </div>
+
+      <button type="button" class="ghost small decor-toggle-btn" data-decor-toggle></button>
+
+      <div class="btn-ornament-wrap">
+        <button id="themeToggle" class="ghost small" type="button" title="Тёмная тема" aria-label="Включить тёмную тему">🌙</button>
+        <div class="hanging-ornament ornament-theme" data-ornament aria-hidden="true">
+          <span class="ornament-ribbon"></span>
+          <span class="ornament-bow"></span>
+          <span class="ornament-ball ball-gold"></span>
+        </div>
+      </div>
+
+      <div class="btn-ornament-wrap">
+        <button id="adminToggle" class="ghost" type="button" data-i18n="adminBtn">Администратор</button>
+        <div class="hanging-ornament ornament-admin-left" data-ornament aria-hidden="true">
+          <span class="ornament-ribbon"></span>
+          <span class="ornament-bow"></span>
+          <span class="ornament-ball ball-red"></span>
+        </div>
+        <div class="hanging-ornament ornament-admin-right" data-ornament aria-hidden="true">
+          <span class="ornament-ribbon"></span>
+          <span class="ornament-bow"></span>
+          <span class="ornament-ball ball-blue"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Экран преподавателя ===== -->
+  <main id="userView">
+    <section id="loginView" class="panel narrow auth-card snow-cap-card">
+      <canvas class="snow-drift-canvas snow-drift-card" data-snow-type="card" aria-hidden="true"></canvas>
+
+      <div class="auth-head">
+        <h2 data-i18n="loginTitle">Вход преподавателя</h2>
+        <p class="auth-desc" data-i18n="loginDesc">Выберите своё ФИО, чтобы взять или вернуть ключ от аудитории.</p>
+      </div>
+      <form id="loginForm">
+        <div class="suggest-wrap">
+          <label><span data-i18n="fioLabel">Введите ваше ФИО</span>
+            <input id="tName" autocomplete="off" placeholder="Введите ваше имя" data-i18n-placeholder="fioPlaceholder" required>
+          </label>
+          <ul id="suggest" class="suggest"></ul>
+        </div>
+        <label id="pinLabel" hidden><span data-i18n="pinLabel">PIN-код</span>
+          <input id="tPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+        </label>
+        <p id="loginErr" class="alert" role="alert"></p>
+        <button type="submit" class="btn-primary" data-i18n="continueBtn">Продолжить</button>
+      </form>
+      <p class="hint" data-i18n="loginHint">Начните вводить фамилию и выберите себя из списка.</p>
+    </section>
+
+    <section id="keysView" class="keys-page" hidden>
+      <div class="keys-header">
+        <div class="teacher-badge">
+          <span class="teacher-label" data-i18n="teacherRole">Преподаватель</span>
+          <h2 id="hello"></h2>
+        </div>
+        <div class="session">
+          <button id="logout" class="ghost small" type="button" data-i18n="logoutBtn">Выйти</button>
+        </div>
+      </div>
+
+      <div id="mine"></div>
+
+      <section class="panel box-panel">
+        <div class="box-toolbar">
+          <div>
+            <h2 data-i18n="brandTitle">Ключи от аудиторий</h2>
+            <p class="hint" data-i18n="boxHint">Выберите этаж или найдите аудиторию по номеру</p>
+          </div>
+          <input id="search" class="search" type="search" inputmode="numeric" autocomplete="off" placeholder="Номер аудитории (например, 204)" data-i18n-placeholder="searchPlaceholder">
+        </div>
+
+        <div id="floorTabs" class="tabs"></div>
+        <div id="statusFilters" class="status-filters">
+          <button type="button" class="chip active" data-status-filter="all" data-i18n="filterAll">Все</button>
+          <button type="button" class="chip" data-status-filter="free" data-i18n="legendFree">Свободен</button>
+          <button type="button" class="chip" data-status-filter="out" data-i18n="legendOut">Занят</button>
+          <button type="button" class="chip" data-status-filter="late" data-i18n="legendLate">Просрочен</button>
+        </div>
+        <div id="box" class="box"></div>
+
+        <div class="legend">
+          <span><i class="dot free"></i><span data-i18n="legendFree">Свободен</span></span>
+          <span><i class="dot out"></i><span data-i18n="legendOut">Занят</span></span>
+          <span><i class="dot late"></i><span data-i18n="legendLate">Просрочен</span></span>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- ===== Админ-панель ===== -->
+  <main id="adminView" class="admin" hidden>
+    <form id="adminLogin" class="panel narrow auth-card snow-cap-card">
+      <canvas class="snow-drift-canvas snow-drift-card" data-snow-type="card" aria-hidden="true"></canvas>
+
+      <div class="auth-head">
+        <h2 data-i18n="adminLoginTitle">Панель администратора</h2>
+        <p class="auth-desc" data-i18n="adminLoginDesc">Введите логин и пароль администратора.</p>
+      </div>
+      <label><span data-i18n="loginField">Логин</span>
+        <input id="adminLoginInput" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Введите логин" data-i18n-placeholder="loginFieldPh" required>
+      </label>
+      <label><span data-i18n="passField">Пароль</span>
+        <input id="adminPass" type="password" autocomplete="current-password" placeholder="Введите пароль" data-i18n-placeholder="passFieldPh" required>
+      </label>
+      <p id="adminErr" class="alert" role="alert"></p>
+      <button id="adminEnter" type="submit" class="btn-primary" data-i18n="enterBtn">Войти</button>
+    </form>
+
+    <div id="adminBody" hidden>
+      <div class="admin-head between">
+        <div>
+          <h2 data-i18n="adminDashboardTitle">Панель управления</h2>
+          <p class="hint" data-i18n="adminDashboardHint">Состояние бокса, список преподавателей, блокировки и журнал событий</p>
+        </div>
+        <div class="row">
+          <button id="exportBackup" class="ghost small" type="button" data-i18n="exportJsonBtn">Бэкап JSON</button>
+          <label class="ghost small file-btn">
+            <span data-i18n="importJsonBtn">Импорт JSON</span>
+            <input id="importBackup" type="file" accept=".json" hidden>
+          </label>
+          <button id="resetDemo" class="ghost small" type="button" data-i18n="resetDemoBtn">Сброс данных</button>
+        </div>
+      </div>
+
+      <div id="stats" class="stats"></div>
+      <div id="adminTabs" class="tabs admin-tabs"></div>
+
+      <section class="panel" data-tab="teachers">
+        <div class="section-head">
+          <h2 data-i18n="tabTeachers">Преподаватели</h2>
+          <span class="hint" data-i18n="teachersHint">Управление доступом и добавление сотрудников</span>
+        </div>
+        <input id="teacherFilter" class="search" type="search" placeholder="Поиск по ФИО или кафедре" data-i18n-placeholder="teacherFilterPh">
+        <div class="scroll"><table id="tTeachers"></table></div>
+
+        <div class="admin-actions-grid">
+          <form id="addTeacher" class="row add-form">
+            <input name="name" placeholder="ФИО преподавателя" data-i18n-placeholder="addNamePh" required>
+            <input name="dept" placeholder="Кафедра" data-i18n-placeholder="addDeptPh">
+            <input name="pin" placeholder="PIN (необязательно)" data-i18n-placeholder="addPinPh" inputmode="numeric" maxlength="6">
+            <button type="submit" class="btn-primary" data-i18n="addBtn">Добавить</button>
+          </form>
+          <label class="file"><span data-i18n="csvLabel">Импорт CSV (ФИО;Кафедра;PIN)</span>
+            <input id="csvFile" type="file" accept=".csv,.txt">
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" data-tab="keys">
+        <div class="section-head">
+          <h2 data-i18n="keysStateTitle">Состояние ключей и ячеек</h2>
+          <span class="hint" data-i18n="keysStateHint">Ручное открытие ячеек и контроль просрочек</span>
+        </div>
+        <div class="scroll"><table id="tKeys"></table></div>
+        <div class="overdue-box">
+          <h3 data-i18n="overdueTitle">Просроченные ключи</h3>
+          <div id="overdueList"></div>
+        </div>
+      </section>
+
+      <section class="panel" data-tab="blocked">
+        <div class="section-head">
+          <h2 data-i18n="blockedTitle">Заблокированные попытки входа</h2>
+          <span class="hint" data-i18n="blockedHint">Пользователи, которых нет в базе преподавателей</span>
+        </div>
+        <div class="scroll"><table id="tBlocked"></table></div>
+      </section>
+
+      <section class="panel" data-tab="log">
+        <div class="row between">
+          <div>
+            <h2 data-i18n="logTitle">Журнал событий</h2>
+            <p class="hint" data-i18n="logHint">История входов, выдачи, возвратов и действий администратора</p>
+          </div>
+          <button id="exportLog" class="ghost small" type="button" data-i18n="exportCsvBtn">Скачать CSV</button>
+        </div>
+        <input id="logFilter" class="search" type="search" placeholder="Поиск по журналу (имя, аудитория, событие)" data-i18n-placeholder="logFilterPh">
+        <div class="scroll tall"><table id="tLog"></table></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===== Нижний сугроб, ёлка со звездой и подарки ===== -->
+  <div id="winterScene" class="winter-scene" aria-hidden="true">
+    <svg class="winter-ground-svg" viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path class="snow-bank-back" d="M0,78 Q220,38 470,74 T960,68 T1440,56 L1440,160 L0,160 Z"></path>
+      <path class="snow-bank-front" d="M0,96 Q190,62 410,92 T880,82 T1220,90 T1440,74 L1440,160 L0,160 Z"></path>
+    </svg>
+
+    <div class="winter-tree-group">
+      <svg class="winter-tree-svg" viewBox="0 0 180 215">
+        <polygon class="tree-star" points="90,8 95.8,20.2 109.2,22 99.5,31.4 101.9,44.7 90,38.4 78.1,44.7 80.5,31.4 70.8,22 84.2,20.2"></polygon>
+        <rect class="tree-trunk" x="80" y="176" width="20" height="22" rx="3"></rect>
+        <polygon class="tree-tier" points="90,42 42,102 138,102"></polygon>
+        <polygon class="tree-tier" points="90,72 32,140 148,140"></polygon>
+        <polygon class="tree-tier" points="90,106 22,178 158,178"></polygon>
+        <circle class="tree-bulb bulb-red" cx="72" cy="88" r="4.5"></circle>
+        <circle class="tree-bulb bulb-gold" cx="106" cy="94" r="4.5"></circle>
+        <circle class="tree-bulb bulb-blue" cx="62" cy="126" r="4.5"></circle>
+        <circle class="tree-bulb bulb-gold" cx="94" cy="122" r="4.5"></circle>
+        <circle class="tree-bulb bulb-red" cx="122" cy="130" r="4.5"></circle>
+        <circle class="tree-bulb bulb-blue" cx="50" cy="164" r="4.5"></circle>
+        <circle class="tree-bulb bulb-red" cx="84" cy="158" r="4.5"></circle>
+        <circle class="tree-bulb bulb-gold" cx="116" cy="166" r="4.5"></circle>
+        <circle class="tree-bulb bulb-blue" cx="136" cy="160" r="4.5"></circle>
+      </svg>
+
+      <div class="winter-gifts">
+        <div class="gift-box gift-1">
+          <span class="gift-ribbon-v"></span>
+          <span class="gift-ribbon-h"></span>
+          <span class="gift-bow"></span>
+        </div>
+        <div class="gift-box gift-2">
+          <span class="gift-ribbon-v"></span>
+          <span class="gift-ribbon-h"></span>
+          <span class="gift-bow"></span>
+        </div>
+        <div class="gift-box gift-3">
+          <span class="gift-ribbon-v"></span>
+          <span class="gift-ribbon-h"></span>
+          <span class="gift-bow"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Крупное подтверждение после выдачи/возврата ===== -->
+  <div id="done" class="overlay" hidden role="dialog" aria-modal="true">
+    <div class="overlay-card">
+      <h2 id="doneTitle"></h2>
+      <div id="doneCell" class="big"></div>
+      <p id="doneText" class="overlay-text"></p>
+      <div class="row center">
+        <button id="doneClose" type="button" class="btn-primary" data-i18n="doneBtn">Готово</button>
+        <button id="doneMore" type="button" class="ghost" data-i18n="moreKeyBtn">Ещё ключ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Подтверждение опасных действий ===== -->
+  <div id="confirm" class="overlay" hidden role="alertdialog" aria-modal="true">
+    <div class="overlay-card">
+      <p id="confirmText" class="confirm-text"></p>
+      <div class="row center">
+        <button id="confirmYes" class="danger" type="button" data-i18n="yesBtn">Да</button>
+        <button id="confirmNo" type="button" class="ghost" data-i18n="noBtn">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="script.js"></script>
+</body>
+</html>
